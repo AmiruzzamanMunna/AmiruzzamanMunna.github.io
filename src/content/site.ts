@@ -46,7 +46,7 @@ export const contact = {
    * Both null -> the form opens the visitor's email app / Gmail with the message pre-filled.
    */
   web3formsKey: null as string | null,
-  formspreeId: null as string | null,
+  formspreeId: "mpprddpa" as string | null,
 };
 
 export const nav = [
