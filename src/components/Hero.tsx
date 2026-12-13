@@ -50,7 +50,19 @@ export function Hero() {
         <div className="reveal [animation-delay:150ms]">
           <div className="rounded-3xl border border-line bg-surface p-5 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35)] sm:p-6">
             <div className="flex items-center gap-4 border-b border-line pb-5">
-              <Monogram className="h-14 w-14 shrink-0" />
+              {site.photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={site.photo.avatar}
+                  alt={site.photo.alt}
+                  width={72}
+                  height={72}
+                  fetchPriority="high"
+                  className="h-[72px] w-[72px] shrink-0 rounded-full bg-white object-cover ring-2 ring-accent/40 ring-offset-2 ring-offset-surface"
+                />
+              ) : (
+                <Monogram className="h-14 w-14 shrink-0" />
+              )}
               <div className="min-w-0">
                 <p className="font-display text-lg font-bold leading-snug text-ink">{site.name}</p>
                 <p className="text-sm text-muted">{site.role}</p>

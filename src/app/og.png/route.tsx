@@ -1,5 +1,14 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { hero, site } from "@/content/site";
+
+/** Your photo as a data URL (read at build time), or null to use the monogram. */
+function photoDataUrl(): string | null {
+  if (!site.photo) return null;
+  const file = readFileSync(join(process.cwd(), "public", site.photo.avatar));
+  return `data:image/jpeg;base64,${file.toString("base64")}`;
+}
 
 /**
  * Social-share preview image (LinkedIn, WhatsApp, Facebook, X).
@@ -9,6 +18,7 @@ import { hero, site } from "@/content/site";
 export const dynamic = "force-static";
 
 export function GET() {
+  const photo = photoDataUrl();
   return new ImageResponse(
     (
       <div
@@ -26,11 +36,16 @@ export function GET() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-          <svg width="88" height="88" viewBox="0 0 48 48">
-            <rect width="48" height="48" rx="12" fill="#2dd4bf" />
-            <path d="M10 33V15.5l7 10 7-10V33" fill="none" stroke="#062521" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M27.5 33l5.5-17.5L38.5 33M29.6 27h6.8" fill="none" stroke="#062521" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+            <img src={photo} width={112} height={112} style={{ borderRadius: 999, border: "4px solid #2dd4bf", background: "#ffffff" }} />
+          ) : (
+            <svg width="88" height="88" viewBox="0 0 48 48">
+              <rect width="48" height="48" rx="12" fill="#2dd4bf" />
+              <path d="M10 33V15.5l7 10 7-10V33" fill="none" stroke="#062521" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M27.5 33l5.5-17.5L38.5 33M29.6 27h6.8" fill="none" stroke="#062521" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 40, fontWeight: 700 }}>{site.name}</div>
             <div style={{ fontSize: 28, color: "#2dd4bf", marginTop: 6 }}>{site.role}</div>

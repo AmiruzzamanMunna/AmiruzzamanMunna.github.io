@@ -9,6 +9,12 @@ export const site = {
   initials: "MA",
   role: "Zoho Developer & Backend Engineer",
   url: "https://amiruzzamanmunna.github.io",
+  /** Your photos (in public/images). Set `photo` to null to show the "MA" monogram instead. */
+  photo: {
+    avatar: "/images/profile-avatar.jpg",
+    portrait: "/images/profile-portrait.jpg",
+    alt: "Portrait of Md. Amiruzzaman Bin Ali",
+  } as { avatar: string; portrait: string; alt: string } | null,
   title: "Md. Amiruzzaman Bin Ali | Zoho Developer & Backend Engineer",
   description:
     "Zoho developer and backend engineer. I customise Zoho CRM and Books, write Deluge, build Laravel backends and connect systems through APIs.",
