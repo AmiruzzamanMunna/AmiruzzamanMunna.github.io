@@ -39,10 +39,13 @@ export const contact = {
   github: "https://github.com/AmiruzzamanMunna",
   location: "Gazipur, Bangladesh",
   /**
-   * Contact form delivery.
-   * null  -> the form opens the visitor's email app with the message pre-filled.
-   * "abcd1234" -> your Formspree form ID; messages arrive in your inbox directly.
+   * Contact form delivery — fill in ONE of these to receive messages straight in your inbox.
+   * web3formsKey: free access key from https://web3forms.com (enter your email, the key is emailed to you).
+   *               It is designed to be public, so it is safe to keep in this file.
+   * formspreeId:  alternative — the ID from https://formspree.io/f/<id>.
+   * Both null -> the form opens the visitor's email app / Gmail with the message pre-filled.
    */
+  web3formsKey: null as string | null,
   formspreeId: null as string | null,
 };
 

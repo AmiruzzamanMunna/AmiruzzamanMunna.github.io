@@ -33,7 +33,7 @@ Edit it, save, commit and push. The live site updates by itself in about a minut
 Common edits in that file:
 
 - **Show your phone / WhatsApp:** set `phone: "+880 1XXXXXXXXX"` (it is `null`, hidden, by default).
-- **Contact form straight to your inbox:** create a free form at [formspree.io](https://formspree.io), then set `formspreeId: "yourFormId"`. While it is `null`, the form opens the visitor's email app with the message pre-filled.
+- **Contact form straight to your inbox:** go to [web3forms.com](https://web3forms.com), enter your email, copy the access key they email you, and set `web3formsKey: "your-key"` (the key is meant to be public, so it is safe in this file). Alternative: a [Formspree](https://formspree.io) form ID in `formspreeId`. While both are `null`, the form opens the visitor's email app, with "Open in Gmail" and "Copy message" as backups.
 - **Link a project:** set that project's `link` to a GitHub or live URL.
 
 ## Images

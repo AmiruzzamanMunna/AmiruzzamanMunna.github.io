@@ -21,6 +21,10 @@ function buildDraft(data: FormData): Draft {
   };
 }
 
+// The key/ID from site.ts, or (optionally) from a build-time environment variable.
+const web3formsKey = contact.web3formsKey ?? process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? null;
+const formspreeId = contact.formspreeId ?? process.env.NEXT_PUBLIC_FORMSPREE_ID ?? null;
+
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -33,17 +37,38 @@ export function ContactForm() {
     const d = buildDraft(data);
     setDraft(d);
 
-    // Option A: Formspree configured -> the message is delivered straight to the inbox.
-    if (contact.formspreeId) {
+    // Option A: a form service is configured -> the message is delivered straight to the inbox.
+    if (web3formsKey || formspreeId) {
       setStatus("sending");
-      data.set("_subject", d.subject);
       try {
-        const res = await fetch(`https://formspree.io/f/${contact.formspreeId}`, {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          body: data,
-        });
-        if (!res.ok) throw new Error(String(res.status));
+        let res: Response;
+        if (web3formsKey) {
+          res = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              access_key: web3formsKey,
+              subject: d.subject,
+              from_name: "Portfolio website",
+              name: data.get("name"),
+              email: data.get("email"),
+              replyto: data.get("email"),
+              need: data.get("need"),
+              message: data.get("message"),
+              botcheck: Boolean(data.get("_gotcha")),
+            }),
+          });
+          const json = (await res.json().catch(() => null)) as { success?: boolean } | null;
+          if (!res.ok || !json?.success) throw new Error(String(res.status));
+        } else {
+          data.set("_subject", d.subject);
+          res = await fetch(`https://formspree.io/f/${formspreeId}`, {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body: data,
+          });
+          if (!res.ok) throw new Error(String(res.status));
+        }
         form.reset();
         setStatus("sent");
       } catch {
@@ -87,11 +112,11 @@ export function ContactForm() {
       <div className="rounded-2xl border border-line bg-surface p-8 text-center" role="status">
         <Mail className="mx-auto h-12 w-12 text-accent" aria-hidden="true" />
         <p className="mt-4 font-display text-xl font-bold text-ink">
-          {status === "error" ? "The form couldn't send right now" : "Almost done: send it from your email"}
+          {status === "error" ? "Let's send it another way" : "Almost done: send it from your email"}
         </p>
         <p className="mx-auto mt-2 max-w-md text-muted">
           {status === "error"
-            ? "Your message is ready. Send it with one of the options below."
+            ? "The connection didn't go through, but nothing is lost. Your message is ready to send in one click:"
             : "Your email app should have opened with the message ready. Just press send. If nothing opened, use one of these:"}
         </p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
