@@ -1,0 +1,60 @@
+# Safety check for the live site.
+# Confirms that GitHub Pages is still set to deploy from GitHub Actions and that
+# https://amiruzzamanmunna.github.io/ shows the real portfolio, not a plain README page.
+# Runs after every deploy, once a day, and on demand ("Run workflow" in the Actions tab).
+# If anything is wrong, the run fails (red) and GitHub emails you.
+name: Site health check
+
+on:
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
+  schedule:
+    - cron: "0 3 * * *" # every day at 03:00 UTC (09:00 Bangladesh time)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: https://amiruzzamanmunna.github.io/
+    steps:
+      - name: Deploy run succeeded
+        if: github.event_name == 'workflow_run'
+        run: |
+          conclusion="${{ github.event.workflow_run.conclusion }}"
+          echo "Deploy run result: $conclusion"
+          if [ "$conclusion" != "success" ]; then
+            echo "::error::The 'Deploy to GitHub Pages' run ended with '$conclusion'. The previous version of the site is still live. Open that run to see which step failed."
+            exit 1
+          fi
+
+      - name: Pages source is GitHub Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build_type=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type)
+          echo "Pages build type: $build_type"
+          if [ "$build_type" != "workflow" ]; then
+            echo "::error::GitHub Pages source is '$build_type' instead of 'GitHub Actions'. Fix: Settings > Pages > Build and deployment > Source = GitHub Actions, then run 'Deploy to GitHub Pages' again."
+            exit 1
+          fi
+
+      - name: Live site shows the portfolio
+        run: |
+          # Retry for up to 6 minutes: a fresh deploy can take a few minutes to reach the CDN.
+          for attempt in $(seq 1 12); do
+            html=$(curl -fsSL -H "Cache-Control: no-cache" "${SITE_URL}?check=$(date +%s)" || true)
+            if echo "$html" | grep -q "_next/static" && ! echo "$html" | grep -qi 'content="Jekyll'; then
+              echo "OK: $SITE_URL is serving the portfolio (attempt $attempt)."
+              exit 0
+            fi
+            echo "Attempt $attempt: portfolio not detected yet, retrying in 30 seconds..."
+            sleep 30
+          done
+          echo "::error::$SITE_URL is not serving the portfolio (it may be down or showing the README page). Check Settings > Pages > Source = GitHub Actions, then run 'Deploy to GitHub Pages' again."
+          exit 1

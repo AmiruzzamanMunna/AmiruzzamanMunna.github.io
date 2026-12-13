@@ -66,6 +66,10 @@ Other icons come from [Lucide](https://lucide.dev) (ISC licence). Fonts are Inte
 After that, every `git push` to `main` rebuilds and republishes the site automatically
 (see [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)).
 
+**Safety check:** [`.github/workflows/site-check.yml`](.github/workflows/site-check.yml) runs after every deploy and once a day.
+It fails (and GitHub emails you) if the Pages source is no longer **GitHub Actions** or if the live site stops showing the portfolio.
+If it ever fails, set the source back to **GitHub Actions** and run "Deploy to GitHub Pages" again from the Actions tab.
+
 ## Project structure
 
 ```
