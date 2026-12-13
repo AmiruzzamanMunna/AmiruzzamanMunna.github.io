@@ -1,23 +1,13 @@
-/** "MA" monogram mark, drawn as vector paths (no font needed, sharp at any size). */
+/** "MA" monogram mark, drawn as vector paths on a 32px grid (bold enough to stay sharp when small). */
 export function Monogram({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 48" className={className} role="img" aria-label="MA monogram">
-      <rect width="48" height="48" rx="12" className="fill-accent" />
-      {/* M */}
+    <svg viewBox="0 0 32 32" className={className} role="img" aria-label="MA monogram">
+      <rect width="32" height="32" rx="8" className="fill-accent" />
       <path
-        d="M10 33V15.5l7 10 7-10V33"
+        d="M4.6 23.4V9.2l4.6 6.6 4.6-6.6v14.2M17.4 23.4l4.9-14.2 4.9 14.2M19.2 18.6h6.2"
         fill="none"
         className="stroke-accent-ink"
-        strokeWidth="3.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* A */}
-      <path
-        d="M27.5 33l5.5-17.5L38.5 33M29.6 27h6.8"
-        fill="none"
-        className="stroke-accent-ink"
-        strokeWidth="3.4"
+        strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

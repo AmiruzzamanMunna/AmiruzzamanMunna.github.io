@@ -40,10 +40,16 @@ export function GET() {
             // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
             <img src={photo} width={112} height={112} style={{ borderRadius: 999, border: "4px solid #2dd4bf", background: "#ffffff" }} />
           ) : (
-            <svg width="88" height="88" viewBox="0 0 48 48">
-              <rect width="48" height="48" rx="12" fill="#2dd4bf" />
-              <path d="M10 33V15.5l7 10 7-10V33" fill="none" stroke="#062521" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M27.5 33l5.5-17.5L38.5 33M29.6 27h6.8" fill="none" stroke="#062521" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+            <svg width="96" height="96" viewBox="0 0 32 32">
+              <rect width="32" height="32" rx="8" fill="#2dd4bf" />
+              <path
+                d="M4.6 23.4V9.2l4.6 6.6 4.6-6.6v14.2M17.4 23.4l4.9-14.2 4.9 14.2M19.2 18.6h6.2"
+                fill="none"
+                stroke="#062521"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           )}
           <div style={{ display: "flex", flexDirection: "column" }}>
