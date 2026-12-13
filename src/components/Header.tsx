@@ -49,7 +49,18 @@ export function Header() {
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a href="#top" className="flex items-center gap-2.5" aria-label={`${site.name}, back to top`}>
-          <Monogram className="h-9 w-9" />
+          {site.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={site.photo.avatar}
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-full bg-white object-cover ring-2 ring-accent/40"
+            />
+          ) : (
+            <Monogram className="h-9 w-9" />
+          )}
           <span className="font-display text-base font-bold tracking-tight">{site.shortName}</span>
         </a>
 

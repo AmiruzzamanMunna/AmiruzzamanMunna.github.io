@@ -14,10 +14,8 @@ export function About() {
     <Section id="about" eyebrow="About" heading={about.heading}>
       <div className={`grid gap-12 ${site.photo ? "lg:grid-cols-[0.85fr_1.5fr] lg:gap-16" : ""}`}>
         {site.photo ? (
-          <div className="relative mx-auto w-full max-w-sm self-start lg:sticky lg:top-24 lg:mx-0 lg:max-w-none">
-            {/* offset accent block behind the photo */}
-            <div className="absolute -bottom-4 -right-4 h-full w-full rounded-3xl bg-accent-soft" aria-hidden="true" />
-            <figure className="relative overflow-hidden rounded-3xl border border-line bg-white">
+          <div className="mx-auto w-full max-w-sm self-start lg:sticky lg:top-24 lg:mx-0 lg:max-w-none">
+            <figure className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={site.photo.portrait}
@@ -26,11 +24,17 @@ export function About() {
                 height={900}
                 loading="lazy"
                 decoding="async"
-                className="aspect-[4/5] h-auto w-full object-cover"
+                className="aspect-[4/5] h-auto w-full bg-white object-cover"
               />
-              <figcaption className="absolute inset-x-3 bottom-3 rounded-2xl border border-line bg-surface/90 px-4 py-3 backdrop-blur">
-                <p className="font-display font-bold text-ink">{site.name}</p>
-                <p className="text-sm text-muted">{site.role}</p>
+              <figcaption className="flex items-center justify-between gap-3 border-t border-line px-5 py-4">
+                <div className="min-w-0">
+                  <p className="font-display font-bold text-ink">{site.name}</p>
+                  <p className="text-sm text-muted">{site.role}</p>
+                </div>
+                <span className="relative flex h-2.5 w-2.5 shrink-0" title="Open to projects">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
+                </span>
               </figcaption>
             </figure>
           </div>
