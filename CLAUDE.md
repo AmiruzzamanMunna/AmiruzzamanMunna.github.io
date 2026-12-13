@@ -1,0 +1,71 @@
+# Project notes for Claude Code
+
+Personal portfolio website of **Md. Amiruzzaman Bin Ali**, Zoho Developer & Backend Engineer.
+Read this file first in every session. It records what was built, why, and how to work on it.
+
+- **Live site:** https://amiruzzamanmunna.github.io
+- **Repository:** https://github.com/AmiruzzamanMunna/AmiruzzamanMunna.github.io (public, branch `main`)
+- **Local folder:** `G:\AM Soft\Amiruzzaman Portfolio`
+- **Launched:** 2026-12-13
+
+## Owner's standing rules (always follow)
+
+1. **Global safety policy** from the owner's global CLAUDE.md applies to everything: no fake testimonials, stats or results; no Zoho logos and no "Zoho Partner/Certified" claims (Zoho only as a skill name); only licensed fonts/icons; no client names or client data anywhere.
+2. **Commit author is Amiruzzaman Munna.** End every commit with
+   `Co-Authored-By: Amiruzzaman Munna <munna.ak17@gmail.com>`.
+   Never add a Claude co-author line or "Generated with Claude Code".
+3. **Commit small and often** (the owner has frequent power cuts).
+4. **Professional look first.** When the owner asks "your suggestion", give one clear recommendation with reasons, not a list of options.
+5. Explain GitHub/Formspree steps click-by-click; the owner prefers step-by-step guidance and often sends screenshots.
+
+## Stack
+
+- Next.js 16 (App Router) with `output: "export"` (static site), TypeScript 5.9, Tailwind CSS 4, React 19
+- Icons: lucide-react (ISC). Fonts: Inter + Plus Jakarta Sans via `next/font/google` (OFL)
+- Node 22 locally and in CI. Versions are pinned exactly in `package.json`.
+
+## How it deploys
+
+Push to `main` → `.github/workflows/deploy.yml` (GitHub Actions) runs `npm ci` + `npm run build` → uploads `out/` → GitHub Pages.
+Pages source is set to **GitHub Actions** in repo Settings → Pages. Live about 1–2 minutes after a push.
+The repo name `<username>.github.io` is why the site sits at the root URL (no `basePath` needed). Do not rename the repo.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| **All website text** (hero, about, services, process, skills, projects, experience, education, contact) | `src/content/site.ts` |
+| Page sections | `src/components/*.tsx` (one file per section) |
+| Hand-drawn SVG images | `src/components/illustrations/` (Monogram, AutomationFlow, ProjectCovers, BrandIcons) |
+| Profile photos | `public/images/profile-avatar.jpg` (320px), `profile-portrait.jpg` (720×900) |
+| Tab icon | `src/app/icon.svg` + `public/favicon.ico` (16/32/48) — bold "MA" on teal gradient |
+| iPhone icon / share image | `src/app/apple-touch-icon.png/route.tsx`, `src/app/og.png/route.tsx` (rendered to real PNGs at build) |
+| Theme colours | CSS variables in `src/app/globals.css` (light + `.dark`) |
+
+## Decisions already made (don't re-ask)
+
+- **Name on site:** "Md. Amiruzzaman Bin Ali". Email shown: munna.ak17@gmail.com. Phone: hidden (`phone: null`).
+- **Photo:** only the owner's white-background, arms-crossed portrait (original `IMG_0522 (1).JPG`) is used — header avatar, hero card, About portrait, share image. Other photos were rejected as unprofessional (cartoon, casual B&W T-shirt; HEIC couldn't be decoded).
+- **Tab icon stays the "MA" monogram**, not the photo (a face is unreadable at 16px; photo already appears 4 times).
+- **Contact form → Formspree**, form "Portfolio contact", ID `mpprddpa` (in `site.ts`). Chosen over Web3Forms for professionalism (dashboard keeps copies, spam filtering). Free plan: 50 messages/month. Web3Forms support is built in as a one-line switch (`web3formsKey`). If sending fails, the form shows "Open in Gmail" + "Copy message" fallbacks. Honeypot field `_gotcha`.
+- **School Management project card** describes the owner's recent multi-tenant Laravel 12 + React/TypeScript SaaS (repo `G:\AM Soft\School Management`). No "View project" link yet — only add one if the owner confirms the repo is public/clean or the demo is reliably online.
+- **Experience section has no dates** (owner's choice). Testimonials section is intentionally absent until real quotes exist.
+- Share image and iPhone icon are route handlers named `og.png/` and `apple-touch-icon.png/` so the export writes real `.png` files (GitHub Pages serves extension-less files with the wrong type).
+
+## Working on it
+
+```powershell
+npm run dev        # http://localhost:3000 (owner often keeps this running)
+npm run build      # static site into out/ — same build GitHub runs
+npm run typecheck
+```
+
+- **Never temporarily edit values in `src/` for testing** while the owner's dev server may be running — it hot-reloads and they see it (this happened once with a fake Formspree ID). Use build-time env overrides instead: `NEXT_PUBLIC_FORMSPREE_ID` / `NEXT_PUBLIC_WEB3FORMS_KEY`.
+- Visual checks: serve `out/` with `npx serve@14.2.4 out -l 4173` and screenshot with Playwright using the installed Edge (`--channel msedge`, no browser download). Install Playwright only in a scratch folder, never in this project.
+- `AGENTS.md` is generated by `next dev`; leave it committed.
+
+## Possible next steps (offered, not started)
+
+- GitHub profile README: owner has the text; needs a repo named exactly `AmiruzzamanMunna`.
+- Add "View project" links to project cards when the owner provides public URLs.
+- Show phone/WhatsApp if the owner asks (`phone` in `site.ts`).
