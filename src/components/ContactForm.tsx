@@ -1,29 +1,42 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck, Send } from "lucide-react";
+import { Check, CircleCheck, Copy, Mail, Send } from "lucide-react";
 import { contact, contactSection } from "@/content/site";
 
-type Status = "idle" | "sending" | "sent" | "error";
+type Status = "idle" | "sending" | "sent" | "fallback" | "error";
+type Draft = { subject: string; body: string };
 
 const field =
   "mt-1.5 w-full rounded-xl border border-line bg-bg px-4 py-3 text-ink placeholder:text-muted/70 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25";
 
+function buildDraft(data: FormData): Draft {
+  const name = String(data.get("name") ?? "").trim();
+  const email = String(data.get("email") ?? "").trim();
+  const need = String(data.get("need") ?? "");
+  const message = String(data.get("message") ?? "").trim();
+  return {
+    subject: `Project enquiry: ${need} (from ${name})`,
+    body: `Hi Amiruzzaman,\n\n${message}\n\nName: ${name}\nEmail: ${email}\nHelp needed with: ${need}`,
+  };
+}
+
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [copied, setCopied] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    const name = String(data.get("name") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const need = String(data.get("need") ?? "");
-    const message = String(data.get("message") ?? "").trim();
+    const d = buildDraft(data);
+    setDraft(d);
 
-    // Option A: Formspree is configured -> send directly.
+    // Option A: Formspree configured -> the message is delivered straight to the inbox.
     if (contact.formspreeId) {
       setStatus("sending");
+      data.set("_subject", d.subject);
       try {
         const res = await fetch(`https://formspree.io/f/${contact.formspreeId}`, {
           method: "POST",
@@ -34,38 +47,33 @@ export function ContactForm() {
         form.reset();
         setStatus("sent");
       } catch {
-        setStatus("error");
+        setStatus("error"); // offer the email / Gmail / copy options instead
       }
       return;
     }
 
-    // Option B (default): open the visitor's email app with everything pre-filled.
-    const subject = `Project enquiry: ${need} (from ${name})`;
-    const body = `Hi Amiruzzaman,\n\n${message}\n\nName: ${name}\nEmail: ${email}\nHelp needed with: ${need}`;
-    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setStatus("sent");
+    // Option B: no Formspree -> open the visitor's email app, and offer Gmail / copy as backups.
+    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}`;
+    setStatus("fallback");
+  }
+
+  async function copyMessage() {
+    if (!draft) return;
+    try {
+      await navigator.clipboard.writeText(`To: ${contact.email}\nSubject: ${draft.subject}\n\n${draft.body}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      /* clipboard blocked: the email address is still shown on screen */
+    }
   }
 
   if (status === "sent") {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-line bg-surface p-10 text-center" role="status">
         <CircleCheck className="h-12 w-12 text-accent" aria-hidden="true" />
-        <p className="mt-4 font-display text-xl font-bold text-ink">
-          {contact.formspreeId ? "Message sent. Thank you!" : "Your email app should now be open."}
-        </p>
-        <p className="mt-2 max-w-sm text-muted">
-          {contact.formspreeId ? (
-            "I'll get back to you within one business day."
-          ) : (
-            <>
-              Just press send there. If nothing opened, email me at{" "}
-              <a className="font-semibold text-accent hover:underline" href={`mailto:${contact.email}`}>
-                {contact.email}
-              </a>
-              .
-            </>
-          )}
-        </p>
+        <p className="mt-4 font-display text-xl font-bold text-ink">Message sent. Thank you!</p>
+        <p className="mt-2 max-w-sm text-muted">I&apos;ll get back to you within one business day.</p>
         <button type="button" onClick={() => setStatus("idle")} className="mt-6 text-sm font-semibold text-accent hover:underline">
           Write another message
         </button>
@@ -73,16 +81,62 @@ export function ContactForm() {
     );
   }
 
+  if ((status === "fallback" || status === "error") && draft) {
+    const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}&su=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}`;
+    return (
+      <div className="rounded-2xl border border-line bg-surface p-8 text-center" role="status">
+        <Mail className="mx-auto h-12 w-12 text-accent" aria-hidden="true" />
+        <p className="mt-4 font-display text-xl font-bold text-ink">
+          {status === "error" ? "The form couldn't send right now" : "Almost done: send it from your email"}
+        </p>
+        <p className="mx-auto mt-2 max-w-md text-muted">
+          {status === "error"
+            ? "Your message is ready. Send it with one of the options below."
+            : "Your email app should have opened with the message ready. Just press send. If nothing opened, use one of these:"}
+        </p>
+        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+          <a
+            href={gmail}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 font-semibold text-accent-ink transition hover:bg-accent-strong"
+          >
+            <Mail className="h-4 w-4" aria-hidden="true" /> Open in Gmail
+          </a>
+          <button
+            type="button"
+            onClick={copyMessage}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-line px-5 py-3 font-semibold text-ink transition hover:border-accent hover:text-accent"
+          >
+            {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+            {copied ? "Copied" : "Copy message"}
+          </button>
+        </div>
+        <p className="mt-5 text-sm text-muted">
+          Or email me directly at{" "}
+          <a className="font-semibold text-accent hover:underline" href={`mailto:${contact.email}`}>
+            {contact.email}
+          </a>
+        </p>
+        <button type="button" onClick={() => setStatus("idle")} className="mt-4 text-sm font-semibold text-muted hover:text-ink">
+          ← Back to the form
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <form onSubmit={onSubmit} className="rounded-2xl border border-line bg-surface p-6 sm:p-8" noValidate={false}>
+    <form onSubmit={onSubmit} className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+      {/* Spam trap: hidden from people, bots fill it in and Formspree discards the message. */}
+      <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block text-sm font-semibold text-ink">
           Name
-          <input name="name" required autoComplete="name" className={field} placeholder="Your name" />
+          <input name="name" required autoComplete="name" maxLength={100} className={field} placeholder="Your name" />
         </label>
         <label className="block text-sm font-semibold text-ink">
           Email
-          <input name="email" type="email" required autoComplete="email" className={field} placeholder="you@company.com" />
+          <input name="email" type="email" required autoComplete="email" maxLength={150} className={field} placeholder="you@company.com" />
         </label>
       </div>
       <label className="mt-5 block text-sm font-semibold text-ink">
@@ -100,14 +154,16 @@ export function ContactForm() {
       </label>
       <label className="mt-5 block text-sm font-semibold text-ink">
         Message
-        <textarea name="message" required rows={5} className={`${field} resize-y`} placeholder="Tell me a little about your business and the problem." />
+        <textarea
+          name="message"
+          required
+          rows={5}
+          minLength={10}
+          maxLength={5000}
+          className={`${field} resize-y`}
+          placeholder="Tell me a little about your business and the problem."
+        />
       </label>
-
-      {status === "error" ? (
-        <p className="mt-4 text-sm font-medium text-warm" role="alert">
-          Something went wrong. Please email me directly at {contact.email}.
-        </p>
-      ) : null}
 
       <button
         type="submit"
