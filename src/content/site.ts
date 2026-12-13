@@ -177,10 +177,10 @@ export const projects = {
     },
     {
       cover: "school",
-      type: "Custom web application",
+      type: "Multi-tenant SaaS · Laravel + React",
       title: "School Management System",
-      text: "Developed a system for teachers, students and parents covering attendance, exams, results, announcements and reports.",
-      tech: ["PHP", "Laravel", "AJAX", "MySQL", "REST APIs"],
+      text: "A multi-tenant platform for schools and colleges, with an owner panel for institutions and subscriptions, a school admin panel and a parent portal. It covers admissions, attendance, timetables, exams and results, fees, accounting, HR and payroll, library, transport and hostel, with role-based permissions and audit logs.",
+      tech: ["Laravel 12", "React", "TypeScript", "MySQL", "REST APIs", "Tailwind CSS"],
       link: null as string | null,
     },
   ],
